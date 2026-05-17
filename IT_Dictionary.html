@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Dictionary — Eng / Cro / Spa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+  :root {
+    --dark: #08101f;
+    --dark2: #0f1d30;
+    --card: #141f30;
+    --card2: #1a2840;
+    --border: rgba(255,255,255,0.08);
+    --text: #e2eaf5;
+    --muted: #6b84a0;
+    --blue: #38bdf8;
+    --green: #34d399;
+    --purple: #a78bfa;
+    --red: #f87171;
+    --cat-hardver: #0ea5e9;
+    --cat-mreze: #10b981;
+    --cat-softver: #8b5cf6;
+    --cat-sigurnost: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  header { padding: 2.5rem 2rem 0; text-align: center; }
+  header h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #38bdf8, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; padding: 1.5rem 2rem; align-items: center; justify-content: center; max-width: 900px; margin: 0 auto; }
+  .search-wrap { flex: 1; min-width: 200px; position: relative; }
+  .search-wrap input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: .7rem 1rem .7rem 2.5rem; color: var(--text); font-size: .95rem; font-family: inherit; outline: none; transition: border-color .2s; }
+  .search-wrap input:focus { border-color: rgba(56,189,248,.4); }
+  .search-wrap::before { content: '🔍'; position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); font-size: .85rem; }
+  .cats { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .cat-btn { padding: .45rem 1.1rem; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--muted); font-size: .85rem; font-family: inherit; cursor: pointer; transition: all .2s; }
+  .cat-btn:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+  .cat-btn.active { background: rgba(56,189,248,.15); border-color: var(--blue); color: var(--blue); }
+  .cat-btn[data-cat="Hardware"].active { background: rgba(14,165,233,.15); border-color: var(--cat-hardver); color: var(--cat-hardver); }
+  .cat-btn[data-cat="Networks"].active { background: rgba(16,185,129,.15); border-color: var(--cat-mreze); color: var(--cat-mreze); }
+  .cat-btn[data-cat="Software"].active { background: rgba(139,92,246,.15); border-color: var(--cat-softver); color: var(--cat-softver); }
+  .cat-btn[data-cat="Security"].active { background: rgba(239,68,68,.15); border-color: var(--cat-sigurnost); color: var(--cat-sigurnost); }
+
+  .count { padding: 0 2rem .75rem; text-align: center; font-size: .82rem; color: var(--muted); max-width: 900px; margin: 0 auto; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; padding: 0 2rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.15); }
+  .card-img { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--card2); position: relative; }
+  .card-img-placeholder { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: var(--card2); }
+  .card-img img { width: 100%; height: 150px; object-fit: cover; }
+  .card-body { padding: .9rem 1rem 1rem; }
+  .card-hrv { font-size: .85rem; color: var(--muted); margin-top: .2rem;}
+  .card-eng { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: #fff; }   
+  .card-spa { font-size: .85rem; color: var(--muted); }
+  .cat-tag { display: inline-block; font-size: .72rem; padding: .22rem .65rem; border-radius: 10px; margin-top: .5rem; font-weight: 500; }
+  .tag-Hardware { background: rgba(14,165,233,.15); color: var(--cat-hardver); }
+  .tag-Network { background: rgba(16,185,129,.15); color: var(--cat-mreze); }
+  .tag-Software { background: rgba(139,92,246,.15); color: var(--cat-softver); }
+  .tag-Security { background: rgba(239,68,68,.15); color: var(--cat-sigurnost); }
+
+  /* Modal */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--card); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal-img { width: 100%; height: 220px; object-fit: cover; border-radius: 20px 20px 0 0; display: block; background: var(--card2); }
+  .modal-img-placeholder { width: 100%; height: 220px; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: var(--card2); border-radius: 20px 20px 0 0; }
+  .modal-body { padding: 1.5rem; }
+  .modal-cat { display: inline-block; font-size: .78rem; padding: .28rem .75rem; border-radius: 12px; font-weight: 500; margin-bottom: .75rem; }
+  .modal-hrv { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; color: #fff; margin-bottom: 1.2rem; }
+  .lang-blocks { display: flex; flex-direction: column; gap: .75rem; }
+  .lang-block { background: var(--card2); border-radius: 12px; padding: .9rem 1rem; display: flex; align-items: center; gap: .75rem; }
+  .lang-flag { font-size: 1.4rem; flex-shrink: 0; }
+  .lang-info { flex: 1; }
+  .lang-label { font-size: .72rem; color: var(--muted); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; margin-bottom: .15rem; }
+  .lang-word { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; color: #fff; }
+  .play-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,.06); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; color: var(--text); font-size: 1rem; }
+  .play-btn:hover { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); }
+  .play-btn.playing { background: rgba(56,189,248,.2); border-color: var(--blue); color: var(--blue); }
+  .close-btn { display: block; width: 100%; padding: .9rem; border: none; border-top: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer; font-family: inherit; font-size: .9rem; border-radius: 0 0 20px 20px; transition: background .2s; }
+  .close-btn:hover { background: rgba(255,255,255,.05); color: var(--text); }
+  .empty { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+</style>
+</head>
+<body>
+    <header>
+      <h1>IT Dictionary</h1>
+      <p>English · Croatian · Spanish · Click on a term to hear its pronunciation</p>
+    </header>
+    
+    <div class="controls">
+      <div class="search-wrap">
+        <input type="text" id="search" placeholder="Search terms..." oninput="render()">
+      </div>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    
+    <div class="overlay" id="overlay" onclick="closeModal(event)">
+      <div class="modal" id="modal"></div>
+    </div>
+
+<script>
+    const terms = [
+  {eng:"Computer", hrv:"Računalo", spa:"Computadora", cat:"Hardware", icon:"🖥️", img:"https://images.unsplash.com/photo-1593640408182-31c228b42b7f?w=600&h=300&fit=crop"},
+  {eng:"Server", hrv:"Poslužitelj", spa:"Servidor", cat:"Network", icon:"🗄️", img:"https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&h=300&fit=crop"},
+  {eng:"Network", hrv:"Mreža", spa:"Red", cat:"Network", icon:"🌐", img:"https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&h=300&fit=crop"},
+  {eng:"Database", hrv:"Baza podataka", spa:"Base de datos", cat:"Software", icon:"🗃️", img:"https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=600&h=300&fit=crop"},
+  {eng:"Programming", hrv:"Programiranje", spa:"Programación", cat:"Software", icon:"💻", img:"https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=300&fit=crop"},
+  {eng:"Firewall", hrv:"Vatrozid", spa:"Cortafuegos", cat:"Security", icon:"🛡️", img:"https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=600&h=300&fit=crop"},
+  {eng:"Processor", hrv:"Procesor", spa:"Procesador", cat:"Hardware", icon:"🔲", img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=300&fit=crop"},
+  {eng:"Memory (RAM)", hrv:"Memorija", spa:"Memoria RAM", cat:"Hardware", icon:"📦", img:"https://images.unsplash.com/photo-1562976540-1502c2145851?w=600&h=300&fit=crop"},
+  {eng:"Operating System", hrv:"Operacijski sustav", spa:"Sistema operativo", cat:"Software", icon:"⚙️", img:"https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&h=300&fit=crop"},
+  {eng:"Protocol", hrv:"Protokol", spa:"Protocolo", cat:"Network", icon:"📡", img:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&h=300&fit=crop"},
+  {eng:"Encryption", hrv:"Enkripcija", spa:"Encriptación", cat:"Security", icon:"🔐", img:"https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=600&h=300&fit=crop"},
+  {eng:"Algorithm", hrv:"Algoritam", spa:"Algoritmo", cat:"Software", icon:"🔢", img:"https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600&h=300&fit=crop"},
+  {eng:"Cloud Computing", hrv:"Oblak (Cloud)", spa:"Computación en nube", cat:"Network", icon:"☁️", img:"https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?w=600&h=300&fit=crop"},
+  {eng:"IP Address", hrv:"IP adresa", spa:"Dirección IP", cat:"Network", icon:"📍", img:"https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&h=300&fit=crop"},
+  {eng:"Keyboard", hrv:"Tipkovnica", spa:"Teclado", cat:"Hardware", icon:"⌨️", img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&h=300&fit=crop"},
+  {eng:"Password", hrv:"Lozinka", spa:"Contraseña", cat:"Security", icon:"🔑", img:"https://images.unsplash.com/photo-1614064641938-3bbee52942c7?w=600&h=300&fit=crop"},
+  {eng:"Browser", hrv:"Preglednik", spa:"Navegador", cat:"Software", icon:"🌍", img:"https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=600&h=300&fit=crop"},
+  {eng:"Data Storage", hrv:"Pohrana podataka", spa:"Almacenamiento", cat:"Hardware", icon:"💾", img:"https://images.unsplash.com/photo-1531492894509-a43e732282e2?w=600&h=300&fit=crop"},
+  {eng:"Interface", hrv:"Sučelje", spa:"Interfaz", cat:"Software", icon:"🖱️", img:"https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=300&fit=crop"},
+  {eng:"Security", hrv:"Sigurnost", spa:"Seguridad", cat:"Security", icon:"🔒", img:"https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&h=300&fit=crop"},
+];
+
+const catAccent = { Hardware:"#0ea5e9", Network:"#10b981", Software:"#8b5cf6", Security:"#ef4444" };
+const flags = { hr:"🇭🇷", en:"🇬🇧", es:"🇪🇸" };
+let selCat = "All";
+let currentAudio = null;
+
+// Google TTS URL builder
+function ttsUrl(text, lang) {
+  return `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
+}
+
+function speak(text, lang, btn) {
+  if (currentAudio) { currentAudio.pause(); document.querySelectorAll('.play-btn').forEach(b => b.classList.remove('playing')); }
+  const audio = new Audio(ttsUrl(text, lang));
+  currentAudio = audio;
+  btn.classList.add('playing');
+  audio.play().catch(() => {
+    // fallback to Web Speech API
+    if (window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'hr' ? 'hr-HR' : lang === 'es' ? 'es-ES' : 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+  });
+  audio.onended = () => btn.classList.remove('playing');
+}
+
+function renderCats() {
+  const allCats = ["All", "Hardware", "Network", "Software", "Security"];
+  document.getElementById("cats").innerHTML = allCats.map(c =>
+    `<button class="cat-btn${selCat===c?' active':''}" data-cat="${c}" onclick="setCat('${c}')">${c}</button>`
+  ).join("");
+}
+
+function setCat(c) { selCat = c; renderCats(); render(); }
+
+function imgEl(t, cls, phcls) {
+  return `<div class="${phcls}" style="background: linear-gradient(135deg, ${catAccent[t.cat]}22, #0f1d30)">
+    <img src="${t.img}" alt="${t.hrv}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.parentNode.innerHTML='<span style=font-size:3rem>${t.icon}</span>'">
+  </div>`;
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  console.log("Selected Category:", selCat); 
+
+  const filtered = terms.filter(t => {
+    console.log("Term Category:", t.cat); 
+    const mc = selCat === "All" || t.cat === selCat;
+    const mq = !q || t.hrv.toLowerCase().includes(q) || t.eng.toLowerCase().includes(q) || t.spa.toLowerCase().includes(q);
+    return mc && mq;
+  });
+
+  document.getElementById("count").textContent = `${filtered.length} terms`;
+  if (!filtered.length) {
+    document.getElementById("grid").innerHTML = '<div class="empty">No results found.</div>';
+    return;
+  }
+  document.getElementById("grid").innerHTML = filtered.map(t => `
+    <div class="card" onclick="openModal(${terms.indexOf(t)})">
+      <div class="card-img" style="background:linear-gradient(135deg,${catAccent[t.cat]}22,#0f1d30)">
+        <img src="${t.img}" alt="${t.eng}" style="width:100%;height:150px;object-fit:cover" onerror="this.style.display='none'">
+      </div>
+      <div class="card-body">
+        <div class="card-eng">${t.eng}</div>
+        <div class="card-hrv">${t.hrv}</div>
+        <div class="card-spa">${t.spa}</div>
+        <span class="cat-tag tag-${t.cat}">${t.cat}</span>
+      </div>
+    </div>`).join("");
+}
+
+function openModal(i) {
+  const t = terms[i];
+  const ac = catAccent[t.cat];
+  document.getElementById("modal").innerHTML = `
+    <div style="width:100%;height:220px;background:linear-gradient(135deg,${ac}33,#0f1d30);border-radius:20px 20px 0 0;overflow:hidden;position:relative">
+      <img src="${t.img}" alt="${t.eng}" style="width:100%;height:220px;object-fit:cover" onerror="this.style.display='none'">
+    </div>
+    <div class="modal-body">
+      <span class="modal-cat tag-${t.cat}">${t.cat}</span>
+      <div class="modal-hrv">${t.eng}</div>
+      <div class="lang-blocks">
+        <div class="lang-block">
+          <span class="lang-flag">🇬🇧</span>
+          <div class="lang-info">
+            <div class="lang-label">English</div>
+            <div class="lang-word">${t.eng}</div>
+          </div>
+          <button class="play-btn" onclick="speak('${t.eng}','en',this)" title="Pronunciation">▶</button>
+        </div>
+        <div class="lang-block">
+          <span class="lang-flag">🇭🇷</span>
+          <div class="lang-info">
+            <div class="lang-label">Hrvatski</div>
+            <div class="lang-word">${t.hrv}</div>
+          </div>
+          <button class="play-btn" onclick="speak('${t.hrv}','hr',this)" title="Izgovor">▶</button>
+        </div>
+        <div class="lang-block">
+          <span class="lang-flag">🇪🇸</span>
+          <div class="lang-info">
+            <div class="lang-label">Español</div>
+            <div class="lang-word">${t.spa}</div>
+          </div>
+          <button class="play-btn" onclick="speak('${t.spa}','es',this)" title="Pronunciación">▶</button>
+        </div>
+      </div>
+    </div>
+    <button class="close-btn" onclick="closeModal()">Zatvori ✕</button>`;
+  document.getElementById("overlay").classList.add("show");
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById("overlay")) {
+    document.getElementById("overlay").classList.remove("show");
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+renderCats(); render();
+</script>
+<div class="logos-container">
+  <div class="logos">
+    <img src="tsbj.jpg" alt="Logo 1">
+    <img src="Erasmus_with_baseline-pos-ALL_lang_EN-1.png" alt="Logo 2">
+    <img src="EN Co-Funded by the EU_NEG.png" alt="Logo 3">
+    <img src="amperu logo eng.png" alt="Logo 4">
+  </div>
+  <p class="logos-text">Erasmus+ mobility in Spain, 2026! &copy; Leon Benčak & Matej Karagić</p>
+</div>
+
+<style>
+  .logos-container {
+    text-align: center;
+    padding: 2rem 1rem;
+    background: var(--card2);
+    border-top: 1px solid var(--border);
+  }
+  .logos {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .logos img {
+    width: 80px;
+    height: auto;
+    object-fit: contain;
+  }
+  .logos-text {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>
+</body>
+</html>
