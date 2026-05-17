@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Dictionary</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f0f0f;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #888;
+            margin-bottom: 3rem;
+            font-size: 1rem;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        a {
+            text-decoration: none;
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .eng {
+            background: #fff;
+            color: #0f0f0f;
+        }
+
+        .cro {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        a:hover {
+            transform: translateY(-3px);
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IT Dictionary</h1>
+        <p>Choose your language / Odaberi jezik</p>
+        <div class="buttons">
+            <a href="IT_Dictionary.html" class="eng">🇬🇧 English</a>
+            <a href="IT_Rjecnik.html" class="cro">🇭🇷 Hrvatski</a>
+        </div>
+    </div>
+</body>
+</html>
